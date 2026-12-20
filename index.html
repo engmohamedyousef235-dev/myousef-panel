@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>M.YOUSEF - لوحة التحكم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0b1220;--navy2:#16243e;--gold:#f5a623;--gold2:#e86e1c;--bg:#f4f6f9;--panel:#fff;--ink:#111827;--mute:#64708a;--line:#e3e7ee;
+  --ok:#168c52;--okbg:#e3f5ec;--bad:#c82d28;--badbg:#fbe5e3;--warn:#b26a00;--warnbg:#fff3dc;--r:14px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif}
+h1,h2,h3{margin:0;line-height:1.25}h1{font-size:26px}h2{font-size:18px}h3{font-size:15px}
+button,input,select,textarea{font:inherit;font-size:15px;color:inherit}
+button{min-height:40px;padding:0 16px;border:1px solid #cfd6e2;background:#fff;color:var(--ink);border-radius:10px;cursor:pointer;transition:background .15s,border-color .15s}
+button:hover{background:#f1f4f8}
+button.main{background:linear-gradient(90deg,var(--gold),var(--gold2));border:0;color:#fff;font-weight:600}
+button.main:hover{filter:brightness(1.05)}
+button.dark{background:var(--navy);border-color:var(--navy);color:#fff}button.dark:hover{background:var(--navy2)}
+button.danger{color:var(--bad);border-color:#f0c2be}button.danger:hover{background:var(--badbg)}
+button.sm{min-height:32px;padding:0 12px;font-size:13px;border-radius:8px}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.nav a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input,select,textarea{min-height:42px;padding:8px 12px;border:1px solid #d6dce6;background:#fff;border-radius:10px;width:100%}
+textarea{resize:vertical}
+label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px;font-weight:500}
+.hide{display:none!important}
+.ltr{direction:ltr;unicode-bidi:isolate}
+.muted{color:var(--mute)}
+.msg{min-height:22px;font-size:14px}.msg.err{color:var(--bad)}.msg.ok{color:var(--ok)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:0 1px 2px #0b12200a}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+.pill.on{background:var(--okbg);color:var(--ok)}.pill.off{background:var(--badbg);color:var(--bad)}.pill.warn{background:var(--warnbg);color:var(--warn)}
+.pill.gray{background:#eef1f5;color:var(--mute)}
+.stars{color:var(--gold);letter-spacing:1px;white-space:nowrap}
+.empty{color:var(--mute);text-align:center;padding:30px 10px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ---------- login / setup ---------- */
+.gate{min-height:100%;display:grid;place-items:center;padding:24px;background:radial-gradient(1200px 600px at 80% -10%,#1e3256 0,var(--navy) 60%)}
+.gate .card{width:100%;max-width:430px;padding:28px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:42px;height:42px;flex:none}
+.gate .brand{margin-bottom:18px}
+.form{display:grid;gap:14px}
+
+/* ---------- app shell ---------- */
+.app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100%}
+.side{background:linear-gradient(180deg,var(--navy2),var(--navy));color:#fff;padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px;
+  background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px),linear-gradient(180deg,var(--navy2),var(--navy));background-size:22px 22px,22px 22px,auto}
+.side .brand{padding:0 8px 18px;border-bottom:1px solid #ffffff14;margin-bottom:10px}
+.side .brand b{font-size:20px;letter-spacing:.5px}.side .brand small{display:block;color:#f5a623b3;font-size:11px;letter-spacing:2px}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav a{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;color:#ffffffb8;text-decoration:none;font-weight:500;cursor:pointer}
+.nav a svg{width:20px;height:20px;flex:none;opacity:.85}
+.nav a:hover{background:#ffffff10;color:#fff}
+.nav a.on{background:linear-gradient(90deg,#f5a62326,#f5a6230d);color:#fff;box-shadow:inset -3px 0 0 var(--gold)}
+.nav a.on svg{color:var(--gold);opacity:1}
+.nav .badge{margin-inline-start:auto;background:var(--gold);color:var(--navy);font-size:11px;font-weight:700;border-radius:99px;padding:0 7px;min-width:20px;text-align:center}
+.nav .badge.gray{background:#ffffff1f;color:#fff}
+.side .foot{margin-top:auto;padding:12px 8px 0;border-top:1px solid #ffffff14;font-size:12px;color:#ffffff80;word-break:break-all}
+.content{padding:26px 30px 60px;max-width:1280px;width:100%}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:22px}
+.top .sub{color:var(--mute);font-size:14px;margin-top:2px}
+.sync{font-size:12px;color:var(--mute);display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
+@media(max-width:900px){.app{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:column}.nav{flex-direction:row;overflow-x:auto}.nav a{white-space:nowrap}.side .foot{display:none}.content{padding:18px 14px 50px}}
+
+/* ---------- home ---------- */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:16px}
+.kpi{padding:16px 18px}.kpi .n{font-size:30px;font-weight:700;line-height:1.1}.kpi .t{color:var(--mute);font-size:13px}
+.kpi .i{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;margin-bottom:10px;background:#eef2f8;color:var(--navy2)}
+.kpi .i svg{width:18px;height:18px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:16px}
+@media(max-width:1100px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+.codeCard{background:linear-gradient(135deg,var(--navy2),var(--navy));color:#fff;border:0;position:relative;overflow:hidden}
+.codeCard::after{content:"";position:absolute;inset:auto -40px -60px auto;width:220px;height:220px;border:3px solid #f5a62322;border-radius:30px;pointer-events:none;z-index:0}
+.codeCard .row{position:relative;z-index:1}
+.codeCard .lbl{color:#f5a623;font-size:13px;font-weight:600}
+.code{font-size:clamp(34px,5vw,54px);font-weight:700;letter-spacing:.08em;direction:ltr;text-align:right;line-height:1.15;margin:6px 0 14px;font-family:Consolas,"IBM Plex Sans Arabic",monospace}
+.codeCard button:not(.main){background:transparent;color:#fff;border-color:#ffffff40}.codeCard button:not(.main):hover{background:#ffffff14}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.between{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.bars{display:grid;gap:10px;margin-top:12px}
+.barl{display:grid;grid-template-columns:70px minmax(0,1fr) 34px;gap:10px;align-items:center;font-size:13px}
+.track{height:10px;background:#eef1f5;border-radius:99px;overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:99px}
+.feed{display:grid;gap:2px;margin-top:8px}
+.ev{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:start;padding:10px 4px;border-bottom:1px solid var(--line)}
+.ev:last-child{border-bottom:0}
+.ev .ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:15px}
+.ev .ic.g{background:var(--okbg);color:var(--ok)}.ev .ic.b{background:var(--badbg);color:var(--bad)}.ev .ic.y{background:var(--warnbg);color:var(--warn)}.ev .ic.n{background:#e7ecf5;color:var(--navy2)}
+.ev .when{font-size:12px;color:var(--mute);white-space:nowrap}
+.ev .what{font-size:14px}.ev .txt{font-size:13px;color:var(--mute);white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* ---------- users ---------- */
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.tools input{max-width:340px}.tools select{max-width:200px}
+.seg{display:inline-flex;background:#e9edf3;border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;min-height:34px;padding:0 12px;font-size:13px;border-radius:8px;color:var(--mute)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px #0001;font-weight:600}
+.ulist{display:grid;gap:12px}
+.ciSec{margin-bottom:16px}.ciSec h2{margin:0 0 10px;font-size:17px}
+.ciItem{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;background:#fbfcfe}
+.ciItem .body{flex:1;white-space:pre-wrap;overflow-wrap:anywhere}.ciItem img{max-width:100%;max-height:420px;border-radius:8px;display:block}
+.ciItem .cap{font-size:12px;color:var(--mute);margin-top:4px}
+.ciItem .act{display:flex;flex-direction:column;gap:4px}.ciItem .act button{min-height:30px;padding:0 10px;font-size:13px}
+.ciAdd textarea{min-height:90px}
+.user{padding:0;overflow:hidden}
+.user .head{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px 18px;cursor:pointer}
+.user .head:hover{background:#fafbfd}
+.av{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--navy2),#2b4a7d);font-size:17px;position:relative}
+.av .on{position:absolute;bottom:1px;inset-inline-end:1px;width:12px;height:12px;border-radius:50%;background:var(--ok);border:2px solid #fff}
+.user .name{font-weight:700;font-size:16px}
+.user .meta{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--mute);font-size:13px;margin-top:2px}
+.user .meta span{display:inline-flex;gap:5px;align-items:center}
+.user .side2{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.user .chev{width:20px;height:20px;color:var(--mute);transition:transform .2s}
+.user.open .chev{transform:rotate(180deg)}
+.user .body{display:none;border-top:1px solid var(--line);padding:18px;background:#fbfcfe}
+.user.open .body{display:block}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 18px;margin-bottom:16px}
+.facts div b{display:block;font-size:12px;color:var(--mute);font-weight:500}.facts div span{font-weight:600;overflow-wrap:anywhere}
+.ubody{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px}
+@media(max-width:900px){.ubody{grid-template-columns:minmax(0,1fr)}}
+.cm{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.cm.new{border-color:#f5c77a;box-shadow:inset 3px 0 0 var(--gold)}
+.cm .txt{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px}
+.unread{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold)}
+
+/* ---------- feedback ---------- */
+.fb{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:start}
+.fb .txt{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px}
+.fbl{display:grid;gap:12px}
+.fbl .card.new{border-color:#f5c77a;box-shadow:inset 3px 0 0 var(--gold),0 1px 2px #0b12200a}
+
+/* ---------- releases ---------- */
+.rel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px}
+@media(max-width:1000px){.rel{grid-template-columns:minmax(0,1fr)}}
+.picks{max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:8px;background:#fff}
+.picks label{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;min-height:34px;margin:0}
+.picks input{width:auto;min-height:0}
+.fileRow{display:flex;gap:8px}.fileRow input{flex:1}.fileRow button{white-space:nowrap}
+.drop{margin-top:8px;border:2px dashed #d3d9e3;border-radius:12px;padding:16px;text-align:center;color:var(--mute);font-size:13px;cursor:pointer;background:#fafbfd}
+.drop.on,.drop:focus{border-color:var(--gold);color:var(--ink);outline:none;background:#fff8ec}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:11px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
+th{font-size:12px;color:var(--mute);font-weight:600;white-space:nowrap}
+.scroll{overflow-x:auto}
+
+/* ---------- overlays ---------- */
+.ov{position:fixed;inset:0;background:#0b1220aa;display:grid;place-items:center;padding:16px;z-index:9}
+.ov .card{max-width:440px;width:100%}
+#toast{position:fixed;bottom:18px;inset-inline:18px;margin:auto;max-width:440px;background:var(--navy);color:#fff;padding:12px 16px;border-radius:12px;z-index:10;box-shadow:0 8px 30px #0004}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-logo" viewBox="0 0 44 44"><rect x="2" y="2" width="40" height="40" rx="7" fill="none" stroke="#f5a623" stroke-width="2.6"/><rect x="8" y="8" width="28" height="28" rx="4" fill="none" stroke="#f5a62399" stroke-width="1.6"/><g fill="#f5a623"><circle cx="12" cy="12" r="2.6"/><circle cx="22" cy="12" r="2.6"/><circle cx="32" cy="12" r="2.6"/><circle cx="12" cy="22" r="2.6"/><circle cx="32" cy="22" r="2.6"/><circle cx="12" cy="32" r="2.6"/><circle cx="22" cy="32" r="2.6"/><circle cx="32" cy="32" r="2.6"/></g></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 010 6.8M18 14.8c1.8.7 3 2.4 3.5 5.2"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M6.5 17A2.5 2.5 0 0 0 4 19.5V21h16"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.6 1.6 0 00-1.8-.3 1.6 1.6 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.6 1.6 0 00-1-1.5 1.6 1.6 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.6 1.6 0 00.3-1.8 1.6 1.6 0 00-1.5-1H3a2 2 0 110-4h.1a1.6 1.6 0 001.5-1 1.6 1.6 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.6 1.6 0 001.8.3H9a1.6 1.6 0 001-1.5V3a2 2 0 114 0v.1a1.6 1.6 0 001 1.5 1.6 1.6 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.6 1.6 0 00-.3 1.8V9a1.6 1.6 0 001.5 1H21a2 2 0 110 4h-.1a1.6 1.6 0 00-1.5 1z"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></symbol>
+</svg>
+
+<!-- ================= settings: server ================= -->
+<div id="vSetup" class="gate hide"><div class="card">
+  <div class="brand"><svg class="logo"><use href="#i-logo"/></svg><div><h2>ربط اللوحة بالسيرفر</h2><div class="muted" style="font-size:13px">M.YOUSEF</div></div></div>
+  <p class="muted" style="margin-top:0">من Supabase: Project Settings ← API. الاتنين دول بيتحفظوا على الجهاز ده بس.</p>
+  <form class="form" id="fSetup">
+    <div><label for="sUrl">Project URL</label><input id="sUrl" dir="ltr" placeholder="https://xxxx.supabase.co" required></div>
+    <div><label for="sKey">Publishable key</label><input id="sKey" dir="ltr" required></div>
+    <button class="main" type="submit">حفظ</button>
+    <div class="msg" id="mSetup"></div>
+  </form>
+</div></div>
+
+<!-- ================= login ================= -->
+<div id="vLogin" class="gate hide"><div class="card">
+  <div class="brand"><svg class="logo"><use href="#i-logo"/></svg><div><h2>M.YOUSEF</h2><div class="muted" style="font-size:13px">لوحة التحكم</div></div></div>
+  <form class="form" id="fLogin">
+    <div style="position:relative"><label for="lMail">الإيميل</label><input id="lMail" type="email" dir="ltr" autocomplete="username" required>
+      <div id="mails" class="hide" style="position:absolute;inset-inline:0;top:100%;z-index:5;background:#fff;border:1px solid var(--line);border-radius:10px;margin-top:4px;box-shadow:0 10px 30px #0002;overflow:hidden"></div></div>
+    <div><label for="lPass">الباسورد</label><input id="lPass" type="password" dir="ltr" autocomplete="current-password" required></div>
+    <label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;margin:0"><input id="lSave" type="checkbox" style="width:20px;min-height:20px"> احفظ الباسورد على الجهاز ده</label>
+    <button class="main" type="submit">دخول</button>
+    <button type="button" id="btnSetup2">إعدادات السيرفر</button>
+    <div class="msg" id="mLogin"></div>
+  </form>
+</div></div>
+
+<!-- ================= the app ================= -->
+<div id="vApp" class="app hide">
+  <aside class="side">
+    <div class="brand"><svg class="logo"><use href="#i-logo"/></svg><div><b>M.YOUSEF</b><small>CONTROL PANEL</small></div></div>
+    <nav class="nav" id="nav">
+      <a data-p="home"><svg><use href="#i-home"/></svg>الرئيسية</a>
+      <a data-p="users"><svg><use href="#i-users"/></svg>المستخدمين<span class="badge gray" id="bUsers">0</span></a>
+      <a data-p="fb"><svg><use href="#i-chat"/></svg>الآراء والتعليقات<span class="badge hide" id="bFb">0</span></a>
+      <a data-p="rel"><svg><use href="#i-box"/></svg>النسخ والتحديثات</a>
+      <a data-p="codes"><svg><use href="#i-key"/></svg>أكواد التفعيل</a>
+      <a data-p="info"><svg><use href="#i-book"/></svg>معلومات الكود</a>
+      <a data-p="set"><svg><use href="#i-gear"/></svg>الإعدادات</a>
+    </nav>
+    <div class="foot"><div id="whoMail"></div><div class="sync" style="color:#ffffff80;margin-top:6px"><span class="dot"></span><span id="syncAt"></span></div></div>
+  </aside>
+
+  <main class="content">
+    <div class="top">
+      <div><h1 id="pgTitle">الرئيسية</h1><div class="sub" id="pgSub"></div></div>
+      <div class="row"><button id="btnRefresh">تحديث</button></div>
+    </div>
+
+    <!-- ----- home ----- -->
+    <section id="p-home">
+      <div class="kpis" id="kpis"></div>
+      <div class="grid2">
+        <div class="card codeCard">
+          <div class="lbl">الكود اللي هتديه للشخص الجاي</div>
+          <div class="code" id="code">—</div>
+          <div class="row"><button class="main" id="btnCopy">نسخ الكود</button><button id="btnNew">كود جديد (ألغي ده)</button></div>
+          <p style="margin:14px 0 0;font-size:13px;color:#ffffffa8">كل كود بيشتغل مرة واحدة على جهاز واحد. أول ما حد يفعّل بيه، كود جديد بيظهر هنا لوحده.</p>
+        </div>
+        <div class="card">
+          <div class="between"><h2>آخر نسخة</h2><button class="sm" data-go="rel">النسخ ←</button></div>
+          <div id="lastRel" style="margin-top:10px"></div>
+          <div class="bars" id="verBars"></div>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="card"><div class="between"><h2>آخر النشاط</h2></div><div class="feed" id="feed"></div></div>
+        <div class="card"><div class="between"><h2>آخر الآراء</h2><button class="sm" data-go="fb">الكل ←</button></div><div id="lastFb" style="margin-top:10px"></div></div>
+      </div>
+    </section>
+
+    <!-- ----- users ----- -->
+    <section id="p-users" class="hide">
+      <div class="tools">
+        <input id="q" placeholder="بحث بالاسم أو الموبايل أو الجهاز">
+        <div class="seg" id="uSeg"><button data-f="" class="on">الكل</button><button data-f="active">شغالين</button><button data-f="blocked">مقفولة</button><button data-f="gone">مسحوها</button><button data-f="old">نسخة قديمة</button></div>
+      </div>
+      <div class="ulist" id="ulist"></div>
+    </section>
+
+    <!-- ----- feedback ----- -->
+    <section id="p-fb" class="hide">
+      <div class="tools">
+        <div class="seg" id="fSeg"><button data-f="" class="on">الكل</button><button data-f="new">الجديد</button><button data-f="feedback">آراء وتقييمات</button><button data-f="uninstall">مسحوا الأداة</button></div>
+        <button class="sm" id="btnAllSeen">علّم الكل إنه اتقرا</button>
+      </div>
+      <div class="fbl" id="fbl"></div>
+    </section>
+
+    <!-- ----- releases ----- -->
+    <section id="p-rel" class="hide">
+      <div class="card" style="margin-bottom:16px">
+        <div class="row" style="justify-content:space-between">
+          <div><h2 style="margin:0">ملف التسطيب (Setup)</h2>
+            <p class="muted" style="margin:4px 0 0;font-size:13px" id="suInfo">...</p></div>
+          <div class="row">
+            <button class="main" id="suDown">تحميل</button>
+            <button id="suShare">مشاركة</button>
+            <button id="suWa" style="background:#25d366;color:#fff;border:0">واتساب</button>
+            <button id="suTg" style="background:#229ed9;color:#fff;border:0">تليجرام</button>
+            <button id="suCopy">نسخ اللينك</button>
+          </div>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <input type="file" id="suFile" accept=".exe" class="hide">
+          <button id="suUp">رفع ملف تسطيب جديد (.exe)</button>
+          <span class="muted" style="font-size:12px">الـ Setup بينزّل آخر نسخة من الأداة لوحده، والشخص محتاج كود تفعيل منك عشان يشتغل.</span>
+        </div>
+      </div>
+      <div class="rel">
+        <div class="card">
+          <h2>رفع نسخة جديدة</h2>
+          <form class="form" id="fRel" style="margin-top:14px">
+            <div><label for="rFile">ملف الأداة (.zip)</label>
+              <div class="fileRow"><input id="rFile" type="file" accept=".zip" required>
+</div>
+              <div id="dropZone" class="drop" tabindex="0">انسخ الملف من الفولدر (Ctrl+C) ودوس <b>Ctrl+V</b> هنا - أو اسحبه وارميه هنا</div>
+              <div id="rFileName" class="ltr" style="color:var(--ok);font-size:13px;margin-top:4px"></div></div>
+            <div><label for="rVer">رقم النسخة</label><input id="rVer" dir="ltr" placeholder="1.2.0" required></div>
+            <div><label for="rNotes">إيه الجديد (بيظهر للمستخدم وهو بيحدّث)</label><textarea id="rNotes" rows="3"></textarea></div>
+            <div><label for="rTarget">تتبعت لمين</label>
+              <select id="rTarget"><option value="all">لكل المستخدمين</option><option value="selected">لناس معينين</option></select></div>
+            <div id="rPicks" class="picks hide"></div>
+            <div><button class="main" type="submit" id="btnRel">رفع</button></div>
+            <div class="msg" id="mRel"></div>
+          </form>
+        </div>
+        <div class="card">
+          <h2>النسخ</h2>
+          <div class="scroll" style="margin-top:8px"><table id="tRel">
+            <thead><tr><th>النسخة</th><th>لمين</th><th>إيه الجديد</th><th>التاريخ</th><th>عليها</th><th>شغالة</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table></div>
+          <p id="noRel" class="empty hide">لسه ما رفعتش ولا نسخة.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ----- codes ----- -->
+    <section id="p-codes" class="hide">
+      <div class="grid2">
+        <div class="card codeCard">
+          <div class="lbl">الكود الحالي</div>
+          <div class="code" id="code2">—</div>
+          <div class="row"><button class="main" id="btnCopy2">نسخ الكود</button><button id="btnNew2">كود جديد (ألغي ده)</button></div>
+        </div>
+        <div class="card"><h2>إزاي الأكواد بتشتغل؟</h2>
+          <p class="muted" style="margin:8px 0 0">كل شخص بياخد كود واحد. أول ما يفعّل بيه الكود بيتقفل، وكود جديد بيظهر هنا للشخص اللي بعده. لو اديت كود لحد وما استخدموش، دوس "كود جديد" عشان تلغيه.</p></div>
+      </div>
+      <div class="card"><h2>آخر الأكواد</h2>
+        <div class="scroll" style="margin-top:8px"><table id="tCodes">
+          <thead><tr><th>الكود</th><th>الحالة</th><th>اتعمل</th><th>اتستخدم</th><th>مين</th></tr></thead>
+          <tbody></tbody>
+        </table></div></div>
+    </section>
+
+    <!-- ----- code information (Egyptian / Saudi) shown in the tools' Information tab ----- -->
+    <section id="p-info" class="hide">
+      <div class="card" style="margin-bottom:16px">
+        <div class="row" style="justify-content:space-between">
+          <div class="row">
+            <div class="seg" id="ciCode"><button data-c="EG" class="on">الكود المصري</button><button data-c="SA">الكود السعودي</button></div>
+            <select id="ciTopic" style="max-width:280px"><option value="column">العمدان + الأشاير (Column 2 / Starter Bar)</option></select>
+          </div>
+          <button id="ciReload">تحديث</button>
+        </div>
+        <p class="muted" style="margin:10px 0 0;font-size:13px">اللي بتكتبه هنا بيظهر لكل اللي عندهم الأداة في تاب Information. كل جزء: نص أو صورة (من ملف، أو اضغط في المربع ودوس Ctrl+V بعد لقطة الشاشة).</p>
+      </div>
+      <div id="ciList"></div>
+    </section>
+
+    <!-- ----- settings ----- -->
+    <section id="p-set" class="hide">
+      <div class="grid3">
+        <div class="card"><h2>الباسورد</h2><p class="muted">بيتبعت كود على إيميلك الأول.</p><button class="dark" id="btnPass">تغيير الباسورد</button></div>
+        <div class="card"><h2>السيرفر</h2><p class="muted ltr" id="srvUrl" style="font-size:13px;overflow-wrap:anywhere"></p><button id="btnSetup3">تغيير إعدادات السيرفر</button></div>
+        <div class="card"><h2>الخروج</h2><p class="muted">من اللوحة على الجهاز ده.</p><button class="danger" id="btnOut">خروج</button></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="dlg" class="ov hide"><div class="card"><p id="dlgText" style="margin-top:0"></p>
+  <div class="row"><button class="main" id="dlgYes">أيوه</button><button id="dlgNo">لأ</button></div></div></div>
+<div id="toast" class="hide"></div>
+<div id="dPass" class="ov hide"><div class="card">
+  <h2>تغيير الباسورد</h2>
+  <p class="muted" style="margin:8px 0 14px">هيتبعت كود على إيميلك (Gmail). اكتبه هنا مع الباسورد الجديد.</p>
+  <div class="form">
+    <div><button type="button" class="main" id="pSend">ابعت الكود على الإيميل</button></div>
+    <div id="pStep2" class="hide" style="display:grid;gap:14px">
+      <div><label for="pCode">الكود اللي وصلك</label><input id="pCode" dir="ltr" inputmode="numeric" autocomplete="one-time-code"></div>
+      <div><label for="pNew">الباسورد الجديد (6 على الأقل)</label><input id="pNew" type="password" dir="ltr" autocomplete="new-password"></div>
+      <div><label for="pNew2">اكتبه تاني</label><input id="pNew2" type="password" dir="ltr" autocomplete="new-password"></div>
+      <div><button type="button" class="main" id="pSave">غيّر الباسورد</button></div>
+    </div>
+    <div class="msg" id="mPass"></div>
+    <div><button type="button" id="pClose">قفل</button></div>
+  </div>
+</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const show = id => ['vSetup','vLogin','vApp'].forEach(v => $(v).classList.toggle('hide', v !== id));
+const fmt = d => d ? new Date(d).toLocaleString('ar-EG', {dateStyle:'medium', timeStyle:'short'}) : '';
+const ago = d => { if (!d) return ''; const m = (Date.now() - new Date(d)) / 60000;
+  return m < 1 ? 'دلوقتي' : m < 60 ? `من ${Math.round(m)} دقيقة` : m < 1440 ? `من ${Math.round(m/60)} ساعة` : `من ${Math.round(m/1440)} يوم`; };
+const toast = t => { $('toast').textContent = t; $('toast').classList.remove('hide'); clearTimeout(toast.t); toast.t = setTimeout(() => $('toast').classList.add('hide'), 3500); };
+const ask = t => new Promise(res => { $('dlgText').textContent = t; $('dlg').classList.remove('hide');
+  $('dlgYes').onclick = () => { $('dlg').classList.add('hide'); res(true); };
+  $('dlgNo').onclick = () => { $('dlg').classList.add('hide'); res(false); }; });
+const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const V = s => String(s || '0').split('.').map(n => parseInt(n) || 0);
+const vcmp = (a, b) => { const x = V(a), y = V(b); for (let i = 0; i < 3; i++) if ((x[i]||0) !== (y[i]||0)) return (x[i]||0) - (y[i]||0); return 0; };
+const stars = n => n ? '★'.repeat(n) + '☆'.repeat(5 - n) : '';
+const initials = x => { const n = (x.name || x.computer_name || '?').replace(/[^\p{L}\p{N} ]/gu, '').trim().split(/\s+/); return (n[0]?.[0] || '?') + (n[1]?.[0] || ''); };
+const uname = x => x?.name || x?.computer_name || (x?.machine_id || '').slice(0, 8) || 'مستخدم';
+const online = x => x.last_seen && Date.now() - new Date(x.last_seen) < 15 * 60000 && !x.uninstalled_at;
+
+let sb = null, S = {}, users = [], rels = [], codes = [], fbs = [], page = 'home', uFilter = '', fFilter = '';
+const openUsers = new Set();
+
+// ---------------------------------------------------------------- connect / login
+function connect() {
+  // the server of M.YOUSEF is filled in by itself (the key is the public one) - the page works on any computer
+  if (!store.get('mr_url')) store.set('mr_url', 'https://lgfmecarspzolmntkdno.supabase.co');
+  if (!store.get('mr_key')) store.set('mr_key', 'sb_publishable_sf42OBldtRksOAejyprnpg__nvzQAoT');
+  const url = store.get('mr_url'), key = store.get('mr_key');
+  if (!url || !key || !window.supabase) { show('vSetup'); $('sUrl').value = url || ''; $('sKey').value = key || '';
+    if (!window.supabase) $('mSetup').textContent = 'مفيش نت، أو مكتبة Supabase ما اتحمّلتش.'; return false; }
+  sb = window.supabase.createClient(url, key);
+  return true;
+}
+async function start() {
+  if (!connect()) return;
+  const { data } = await sb.auth.getSession();
+  if (!data.session) { show('vLogin'); return; }
+  $('whoMail').textContent = data.session.user.email; $('srvUrl').textContent = store.get('mr_url') || '';
+  show('vApp'); go(location.hash.slice(1) || store.get('mr_page') || 'home'); await load();
+}
+
+// ---------------------------------------------------------------- pages
+const TITLES = { home: ['الرئيسية', 'نظرة سريعة على الأداة واللي بيستخدموها'], users: ['المستخدمين', 'كل اللي فعّلوا الأداة - دوس على أي حد عشان تشوف تفاصيله وتعليقاته'],
+  fb: ['الآراء والتعليقات', 'اللي اتكتب من شباك About، وأسباب اللي مسحوا الأداة'], rel: ['النسخ والتحديثات', 'ارفع نسخة جديدة وهتظهر للناس في تاب Updates'],
+  codes: ['أكواد التفعيل', 'الكود اللي هتديه للشخص الجاي وآخر الأكواد'], info: ['معلومات الكود', 'الكود المصري والسعودي - بيظهر في تاب Information جوه الأدوات'], set: ['الإعدادات', ''] };
+function go(p) {
+  if (!TITLES[p]) p = 'home';
+  page = p; store.set('mr_page', p); history.replaceState(null, '', '#' + p);
+  for (const k in TITLES) $('p-' + k).classList.toggle('hide', k !== p);
+  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.p === p));
+  $('pgTitle').textContent = TITLES[p][0]; $('pgSub').textContent = TITLES[p][1];
+  window.scrollTo(0, 0);
+  if (p === 'info' && sb) loadInfo();
+  if (p === 'rel' && sb) loadSetup();
+}
+$('nav').onclick = e => { const a = e.target.closest('a'); if (a) go(a.dataset.p); };
+document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
+
+// ---------------------------------------------------------------- data
+async function load() {
+  const s = await sb.rpc('admin_summary');
+  if (s.error) { toast(s.error.message.includes('not allowed') ? 'الإيميل ده مش أدمن (حطه في جدول admins)' : s.error.message); return; }
+  S = s.data || {};
+  const [u, r, c, f] = await Promise.all([
+    sb.from('users').select('*').order('last_seen', {ascending:false}),
+    sb.from('releases').select('*, release_targets(user_id)').order('created_at', {ascending:false}),
+    sb.from('codes').select('*, users(name, computer_name)').order('created_at', {ascending:false}).limit(30),
+    sb.from('feedback').select('*').order('created_at', {ascending:false}).limit(1000)]);
+  const bad = [u, r, c].find(x => x.error);
+  if (bad) toast('مش قادر أقرا الجداول: ' + bad.error.message);
+  if (f.error) toast('الآراء: ' + f.error.message + (/feedback/.test(f.error.message) ? ' - شغّل feedback.sql' : ''));
+  users = u.data || []; rels = r.data || []; codes = c.data || []; fbs = f.data || [];
+  const byId = Object.fromEntries(users.map(x => [x.id, x]));
+  fbs.forEach(x => x.user = byId[x.user_id] || null);
+  drawAll();
+  $('syncAt').textContent = 'v20/12-b · آخر تحديث ' + new Date().toLocaleTimeString('ar-EG', {hour:'2-digit', minute:'2-digit'});
+}
+function drawAll() { drawNav(); drawHome(); drawUsers(); drawFb(); drawRels(); drawPicks(); drawCodes(); }
+
+const latestRel = () => rels.filter(r => r.active).sort((a, b) => vcmp(b.version, a.version))[0];
+const lastRating = uid => { const x = fbs.find(f => f.user_id === uid && f.kind === 'feedback' && f.rating); return x ? x.rating : 0; };
+
+function drawNav() {
+  $('bUsers').textContent = users.length;
+  const n = fbs.filter(x => !x.seen).length; $('bFb').textContent = n; $('bFb').classList.toggle('hide', !n);
+}
+
+// ---------------------------------------------------------------- home
+function drawHome() {
+  const gone = users.filter(x => x.uninstalled_at).length;
+  const rs = users.map(x => lastRating(x.id)).filter(Boolean);
+  const avg = rs.length ? (rs.reduce((a, b) => a + b, 0) / rs.length) : 0;
+  const now = users.filter(online).length;
+  const K = [['i-users', S.users ?? users.length, 'كل المستخدمين'], ['i-pulse', now, 'فاتحين Revit دلوقتي'], ['i-home', S.seen7 ?? 0, 'فتحوا الأداة آخر 7 أيام'],
+             ['i-lock', S.blocked ?? 0, 'مقفولة عليهم'], ['i-trash', gone, 'مسحوا الأداة'], ['i-star', avg ? avg.toFixed(1) + ' ★' : '—', `متوسط التقييم (${rs.length})`]];
+  $('kpis').innerHTML = K.map(k => `<div class="card kpi"><div class="i"><svg><use href="#${k[0]}"/></svg></div><div class="n">${esc(k[1])}</div><div class="t">${esc(k[2])}</div></div>`).join('');
+  $('code').textContent = $('code2').textContent = S.code || '—';
+
+  const L = latestRel();
+  if (!L) $('lastRel').innerHTML = '<p class="muted">لسه ما رفعتش نسخة. الناس شغالين بالنسخة اللي في الـ Setup.</p>';
+  else {
+    const on = users.filter(x => !x.uninstalled_at && vcmp(x.version, L.version) >= 0).length, all = users.filter(x => !x.uninstalled_at).length;
+    $('lastRel').innerHTML = `<div class="between"><div><div style="font-size:28px;font-weight:700" class="ltr">${esc(L.version)}</div>
+      <div class="muted" style="font-size:13px">${fmt(L.created_at)} · ${L.target === 'all' ? 'لكل المستخدمين' : 'لناس معينين'}</div></div>
+      <span class="pill ${on === all ? 'on' : 'warn'}">${on} من ${all} حدّثوا</span></div>
+      ${L.notes ? `<p class="muted" style="margin:8px 0 0;white-space:pre-wrap">${esc(L.notes)}</p>` : ''}`;
+  }
+  const by = {}; users.filter(x => !x.uninstalled_at).forEach(x => { const v = x.version || '?'; by[v] = (by[v] || 0) + 1; });
+  const vs = Object.keys(by).sort((a, b) => vcmp(b, a)), mx = Math.max(1, ...Object.values(by));
+  $('verBars').innerHTML = vs.length ? '<div class="muted" style="font-size:12px">النسخ اللي عند الناس</div>' + vs.map(v =>
+    `<div class="barl"><span class="ltr" style="font-weight:600">${esc(v)}</span><div class="track"><div class="fill" style="width:${by[v] / mx * 100}%"></div></div><span>${by[v]}</span></div>`).join('') : '';
+
+  // activity: activations, opinions, deletions, releases
+  const ev = [];
+  users.forEach(x => ev.push({ t: x.first_seen, ic: 'g', s: '✓', w: `<b>${esc(uname(x))}</b> فعّل الأداة`, x: [x.revit && 'Revit ' + x.revit, x.computer_name].filter(Boolean).join(' · ') }));
+  fbs.forEach(f => ev.push(f.kind === 'uninstall'
+    ? { t: f.created_at, ic: 'b', s: '✕', w: `<b>${esc(uname(f.user))}</b> مسح الأداة`, x: f.body || '' }
+    : { t: f.created_at, ic: 'y', s: '★', w: `<b>${esc(uname(f.user))}</b> ${f.rating ? 'قيّم <span class="stars">' + stars(f.rating) + '</span>' : 'كتب رأي'}`, x: f.body || '' }));
+  rels.forEach(r => ev.push({ t: r.created_at, ic: 'n', s: '⬆', w: `رفعت النسخة <b class="ltr">${esc(r.version)}</b>`, x: r.notes || '' }));
+  ev.sort((a, b) => new Date(b.t) - new Date(a.t));
+  $('feed').innerHTML = ev.slice(0, 10).map(e => `<div class="ev"><div class="ic ${e.ic}">${e.s}</div><div><div class="what">${e.w}</div>
+    ${e.x ? `<div class="txt">${esc(e.x.length > 140 ? e.x.slice(0, 140) + '…' : e.x)}</div>` : ''}</div><div class="when">${ago(e.t)}</div></div>`).join('') || '<p class="empty">لسه مفيش نشاط.</p>';
+
+  const lf = fbs.filter(f => f.kind === 'feedback').slice(0, 4);
+  $('lastFb').innerHTML = lf.map(f => `<div class="cm ${f.seen ? '' : 'new'}"><div class="between"><b>${esc(uname(f.user))}</b><span class="muted" style="font-size:12px">${ago(f.created_at)}</span></div>
+    ${f.rating ? `<div class="stars">${stars(f.rating)}</div>` : ''}${f.body ? `<div class="txt">${esc(f.body)}</div>` : ''}</div>`).join('') || '<p class="empty">لسه محدش كتب رأي.</p>';
+}
+
+// ---------------------------------------------------------------- users
+function drawUsers() {
+  const q = $('q').value.trim().toLowerCase(), L = latestRel();
+  const list = users.filter(x => (!q || [x.name, x.phone, x.computer_name, x.machine_id].join(' ').toLowerCase().includes(q)) &&
+    (!uFilter || (uFilter === 'active' && x.status === 'active' && !x.uninstalled_at) || (uFilter === 'blocked' && x.status === 'blocked') ||
+     (uFilter === 'gone' && x.uninstalled_at) || (uFilter === 'old' && L && !x.uninstalled_at && vcmp(x.version, L.version) < 0)));
+  if (!list.length) { $('ulist').innerHTML = `<div class="card empty">${users.length ? 'مفيش حد بالبحث ده.' : 'لسه محدش فعّل الأداة.'}</div>`; return; }
+  $('ulist').innerHTML = list.map(x => {
+    const mine = fbs.filter(f => f.user_id === x.id), fresh = mine.filter(f => !f.seen).length, rate = lastRating(x.id);
+    const st = x.uninstalled_at ? '<span class="pill off">مسح الأداة</span>' : x.status === 'active' ? '<span class="pill on">شغالة</span>' : '<span class="pill off">مقفولة</span>';
+    const old = L && !x.uninstalled_at && vcmp(x.version, L.version) < 0 ? '<span class="pill warn">نسخة قديمة</span>' : '';
+    const wa = (x.phone || '').replace(/[^\d]/g, '');
+    return `<div class="card user ${openUsers.has(x.id) ? 'open' : ''}" data-u="${x.id}">
+      <div class="head" data-t="${x.id}">
+        <div class="av">${esc(initials(x))}${online(x) ? '<span class="on" title="فاتح Revit دلوقتي"></span>' : ''}</div>
+        <div><div class="name">${esc(x.name || '—')} ${fresh ? '<span class="unread" title="تعليق جديد"></span>' : ''}</div>
+          <div class="meta">${x.phone ? `<span class="ltr">${esc(x.phone)}</span>` : ''}${x.age ? `<span>${esc(x.age)} سنة</span>` : ''}
+            <span class="ltr">${esc(x.computer_name || '')}</span><span>Revit ${esc(x.revit || '?')}</span><span>نسخة <b class="ltr">${esc(x.version || '?')}</b></span>
+            <span>آخر مرة ${ago(x.last_seen)}</span>${rate ? `<span class="stars">${stars(rate)}</span>` : ''}${mine.length ? `<span>💬 ${mine.length}</span>` : ''}</div></div>
+        <div class="side2">${st}${old}${x.updates ? '' : '<span class="pill gray">التحديثات موقوفة</span>'}<svg class="chev"><use href="#i-chev"/></svg></div>
+      </div>
+      <div class="body">
+        <div class="facts">
+          <div><b>الاسم</b><span>${esc(x.name || '—')}</span></div><div><b>الموبايل</b><span class="ltr">${esc(x.phone || '—')}</span></div>
+          <div><b>السن</b><span>${esc(x.age || '—')}</span></div><div><b>الجهاز</b><span class="ltr">${esc(x.computer_name || '—')}</span></div>
+          <div><b>Revit</b><span>${esc(x.revit || '—')}</span></div><div><b>النسخة</b><span class="ltr">${esc(x.version || '—')}</span></div>
+          <div><b>فعّل</b><span>${fmt(x.first_seen)}</span></div><div><b>آخر مرة فتح</b><span>${fmt(x.last_seen)}</span></div>
+          <div><b>الكود</b><span class="ltr">${esc(x.code_used || '—')}</span></div>${x.uninstalled_at ? `<div><b>مسحها</b><span>${fmt(x.uninstalled_at)}</span></div>` : ''}
+          <div style="grid-column:1/-1"><b>رقم الجهاز</b><span class="ltr muted" style="font-weight:400;font-size:12px">${esc(x.machine_id)}</span></div>
+        </div>
+        <div class="row" style="margin-bottom:16px">
+          <button class="sm ${x.status === 'active' ? 'danger' : ''}" data-a="block" data-id="${x.id}">${x.status === 'active' ? 'اقفل الأداة عليه' : 'افتح الأداة'}</button>
+          <button class="sm" data-a="upd" data-id="${x.id}">${x.updates ? 'وقف التحديثات عنه' : 'شغّل التحديثات'}</button>
+          ${wa ? `<a href="https://wa.me/${wa.startsWith('0') ? '2' + wa : wa}" target="_blank" rel="noopener"><button class="sm" type="button">واتساب</button></a>` : ''}
+          <button class="sm danger" data-a="del" data-id="${x.id}">امسحه من القايمة</button>
+        </div>
+        <div class="ubody">
+          <div><h3 style="margin-bottom:10px">تعليقاته وتقييماته ${mine.length ? `(${mine.length})` : ''}</h3>
+            ${mine.map(f => `<div class="cm ${f.seen ? '' : 'new'}"><div class="between"><span>${f.kind === 'uninstall' ? '<span class="pill off">مسح الأداة</span>' : f.rating ? `<span class="stars">${stars(f.rating)}</span>` : '<span class="pill gray">رأي</span>'}</span>
+              <span class="muted" style="font-size:12px">${fmt(f.created_at)}</span></div>
+              ${f.body ? `<div class="txt">${esc(f.body)}</div>` : f.kind === 'uninstall' ? '<div class="txt muted">(ما كتبش سبب)</div>' : ''}
+              ${f.seen ? '' : `<div style="margin-top:6px"><button class="sm" data-fs="${f.id}">قريته</button></div>`}</div>`).join('') || '<p class="muted">ما كتبش حاجة لسه.</p>'}
+          </div>
+          <div><h3 style="margin-bottom:10px">ملاحظتك عنه</h3>
+            <textarea rows="4" id="note-${x.id}" placeholder="مثلاً: بيشتغل في شركة كذا، طلب ميزة كذا...">${esc(x.note || '')}</textarea>
+            <div style="margin-top:8px"><button class="sm dark" data-a="note" data-id="${x.id}">احفظ الملاحظة</button></div></div>
+        </div>
+      </div></div>`;
+  }).join('');
+}
+$('q').oninput = drawUsers;
+$('uSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; uFilter = b.dataset.f;
+  $('uSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); drawUsers(); };
+$('ulist').onclick = async e => {
+  const fs = e.target.closest('[data-fs]'); if (fs) { await seen([+fs.dataset.fs]); return; }
+  const b = e.target.closest('button[data-a]');
+  if (!b) { const h = e.target.closest('[data-t]'); if (h && !e.target.closest('a')) { const id = h.dataset.t;
+    openUsers.has(id) ? openUsers.delete(id) : openUsers.add(id); h.parentElement.classList.toggle('open'); } return; }
+  const x = users.find(u => u.id === b.dataset.id); if (!x) return;
+  const who = x.name || x.computer_name || 'المستخدم ده';
+  let r;
+  if (b.dataset.a === 'block') {
+    const to = x.status === 'active' ? 'blocked' : 'active';
+    if (to === 'blocked' && !await ask(`أقفل الأداة على ${who}؟ هتقف عنده أول ما يفتح Revit وهو على النت.`)) return;
+    r = await sb.from('users').update({ status: to }).eq('id', x.id);
+  } else if (b.dataset.a === 'upd') r = await sb.from('users').update({ updates: !x.updates }).eq('id', x.id);
+  else if (b.dataset.a === 'note') { r = await sb.from('users').update({ note: $('note-' + x.id).value.trim() }).eq('id', x.id); if (!r.error) toast('اتحفظت'); }
+  else if (b.dataset.a === 'del') { if (!await ask(`أمسح ${who} من القايمة؟ لو فتح الأداة تاني هيطلب منه كود.`)) return;
+    r = await sb.from('users').delete().eq('id', x.id); openUsers.delete(x.id); }
+  if (r && r.error) return toast(r.error.message);
+  load();
+};
+
+// ---------------------------------------------------------------- feedback
+async function seen(ids) {
+  if (!ids.length) return;
+  const r = await sb.from('feedback').update({ seen: true }).in('id', ids);
+  if (r.error) return toast(r.error.message);
+  fbs.forEach(f => { if (ids.includes(f.id)) f.seen = true; }); drawAll();
+}
+function drawFb() {
+  const list = fbs.filter(x => !fFilter || (fFilter === 'new' ? !x.seen : x.kind === fFilter));
+  $('fbl').innerHTML = list.map(f => `<div class="card ${f.seen ? '' : 'new'}"><div class="fb">
+      <div class="av" style="width:44px;height:44px;font-size:15px">${esc(f.user ? initials(f.user) : '?')}</div>
+      <div><div class="between"><div><b>${esc(uname(f.user))}</b> ${f.user?.phone ? `<span class="muted ltr" style="font-size:13px">${esc(f.user.phone)}</span>` : ''}</div>
+        <span class="muted" style="font-size:12px">${fmt(f.created_at)}</span></div>
+        <div class="row" style="margin-top:4px">${f.kind === 'uninstall' ? '<span class="pill off">مسح الأداة</span>' : '<span class="pill on">رأي</span>'}${f.rating ? `<span class="stars">${stars(f.rating)}</span>` : ''}${f.seen ? '' : '<span class="pill warn">جديد</span>'}</div>
+        ${f.body ? `<div class="txt">${esc(f.body)}</div>` : f.kind === 'uninstall' ? '<div class="txt muted">(ما كتبش سبب)</div>' : ''}</div>
+      <div class="row" style="flex-direction:column;align-items:stretch">${f.seen ? '' : `<button class="sm" data-f="seen" data-id="${f.id}">قريته</button>`}
+        ${f.user ? `<button class="sm" data-f="user" data-id="${f.user_id}">المستخدم</button>` : ''}<button class="sm danger" data-f="del" data-id="${f.id}">امسح</button></div>
+    </div></div>`).join('') || `<div class="card empty">${fbs.length ? 'مفيش حاجة هنا.' : 'لسه محدش كتب رأي.'}</div>`;
+}
+$('fSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; fFilter = b.dataset.f;
+  $('fSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); drawFb(); };
+$('btnAllSeen').onclick = () => seen(fbs.filter(f => !f.seen).map(f => f.id));
+$('fbl').onclick = async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.f === 'seen') return seen([+b.dataset.id]);
+  if (b.dataset.f === 'user') { openUsers.add(b.dataset.id); uFilter = ''; $('q').value = ''; drawUsers(); go('users');
+    setTimeout(() => document.querySelector(`[data-u="${b.dataset.id}"]`)?.scrollIntoView({block:'center'}), 50); return; }
+  if (b.dataset.f === 'del') { if (!await ask('أمسح التعليق ده؟')) return;
+    const r = await sb.from('feedback').delete().eq('id', +b.dataset.id); if (r.error) return toast(r.error.message); load(); }
+};
+
+// ---------------------------------------------------------------- releases
+function drawRels() {
+  $('noRel').classList.toggle('hide', rels.length > 0);
+  $('tRel').tBodies[0].innerHTML = rels.map(r => { const n = users.filter(x => x.version === r.version && !x.uninstalled_at).length;
+    return `<tr><td class="ltr"><b>${esc(r.version)}</b></td>
+    <td>${r.target === 'all' ? 'الكل' : `${(r.release_targets || []).length} شخص`}</td><td style="white-space:pre-wrap;max-width:260px">${esc(r.notes)}</td><td>${fmt(r.created_at)}</td>
+    <td>${n}</td><td><span class="pill ${r.active ? 'on' : 'off'}">${r.active ? 'أيوه' : 'لأ'}</span></td>
+    <td style="white-space:nowrap"><button class="sm" data-r="act" data-v="${esc(r.version)}">${r.active ? 'وقفها' : 'شغّلها'}</button>
+      <button class="sm danger" data-r="del" data-v="${esc(r.version)}">امسح</button></td></tr>`; }).join('');
+}
+function drawPicks() {
+  $('rPicks').innerHTML = users.map(x => `<label><input type="checkbox" value="${x.id}">${esc(uname(x))}</label>`).join('')
+    || '<span class="muted">مفيش مستخدمين لسه</span>';
+}
+$('rTarget').onchange = () => $('rPicks').classList.toggle('hide', $('rTarget').value !== 'selected');
+$('tRel').onclick = async e => {
+  const b = e.target.closest('button'); if (!b) return; const r0 = rels.find(r => r.version === b.dataset.v); if (!r0) return;
+  if (b.dataset.r === 'act') { const r = await sb.from('releases').update({ active: !r0.active }).eq('version', r0.version); if (r.error) return toast(r.error.message); }
+  else { if (!await ask(`أمسح النسخة ${r0.version}؟`)) return;
+    await sb.storage.from('releases').remove([r0.file_path]);
+    const r = await sb.from('releases').delete().eq('version', r0.version); if (r.error) return toast(r.error.message); }
+  load();
+};
+// the zip by paste (Ctrl+V of a file copied in the folder) or drag & drop; the version comes from its name
+function useZip(f) {
+  if (!f || !/\.zip$/i.test(f.name)) { toast('ده مش ملف zip'); return false; }
+  const dt = new DataTransfer(); dt.items.add(f); $('rFile').files = dt.files;
+  const v = (f.name.match(/(\d+\.\d+(?:\.\d+)?)/) || [])[1];
+  if (v) $('rVer').value = v;
+  $('rFileName').textContent = '✓ ' + f.name + '  (' + (f.size / 1048576).toFixed(1) + ' MB)';
+  return true;
+}
+$('rFile').onchange = () => { const f = $('rFile').files[0]; if (f) useZip(f); };
+document.addEventListener('paste', e => {
+  if ($('vApp').classList.contains('hide')) return;
+  const f = [...(e.clipboardData?.files || [])].find(x => /\.zip$/i.test(x.name));
+  if (f) { e.preventDefault(); if (page !== 'rel') go('rel'); useZip(f); $('dropZone').classList.remove('on'); }
+});
+$('dropZone').onclick = () => $('dropZone').focus();
+$('dropZone').ondragover = e => { e.preventDefault(); $('dropZone').classList.add('on'); };
+$('dropZone').ondragleave = () => $('dropZone').classList.remove('on');
+$('dropZone').ondrop = e => { e.preventDefault(); $('dropZone').classList.remove('on'); useZip(e.dataTransfer.files[0]); };
+$('fRel').onsubmit = async e => {
+  e.preventDefault(); const f = $('rFile').files[0], ver = $('rVer').value.trim(); if (!f || !ver) return;
+  if (rels.some(r => r.version === ver)) { $('mRel').className = 'msg err'; $('mRel').textContent = `النسخة ${ver} مرفوعة قبل كده.`; return; }
+  const m = $('mRel'); m.className = 'msg'; m.textContent = 'بيترفع...'; $('btnRel').disabled = true;
+  try {
+    const path = `${crypto.randomUUID()}/${f.name.replace(/[^\w.\-]/g, '_')}`;
+    const up = await sb.storage.from('releases').upload(path, f, { contentType: 'application/zip' });
+    if (up.error) throw up.error;
+    const target = $('rTarget').value;
+    const ins = await sb.from('releases').insert({ version: ver, file_path: path, notes: $('rNotes').value.trim(), target });
+    if (ins.error) throw ins.error;
+    if (target === 'selected') {
+      const ids = [...$('rPicks').querySelectorAll('input:checked')].map(i => ({ version: ver, user_id: i.value }));
+      if (ids.length) { const t = await sb.from('release_targets').insert(ids); if (t.error) throw t.error; }
+    }
+    m.className = 'msg ok'; m.textContent = `النسخة ${ver} اترفعت، وهتظهر للناس في تاب Updates.`; $('fRel').reset(); $('rFileName').textContent = ''; $('rPicks').classList.add('hide'); load();
+  } catch (err) { m.className = 'msg err'; m.textContent = err.message || String(err); }
+  $('btnRel').disabled = false;
+};
+
+// ---------------------------------------------------------------- codes
+function drawCodes() {
+  $('tCodes').tBodies[0].innerHTML = codes.map(x => `<tr><td class="ltr"><b>${esc(x.code)}</b></td>
+    <td><span class="pill ${x.status === 'unused' ? 'on' : x.status === 'used' ? 'gray' : 'off'}">${{unused:'جاهز', used:'اتستخدم', revoked:'اتلغى'}[x.status] || esc(x.status)}</span></td>
+    <td>${fmt(x.created_at)}</td><td>${fmt(x.used_at)}</td><td>${esc(x.users?.name || x.users?.computer_name || '')}</td></tr>`).join('');
+}
+// ---------------------------------------------------------------- the setup file: share / download (bucket releases, setup/)
+const SU_PATH = 'setup/M.YOUSEF_Setup.exe';
+let suLink = '';
+async function loadSetup() {
+  const r = await sb.storage.from('releases').list('setup');
+  const f = (r.data || []).find(x => x.name === 'M.YOUSEF_Setup.exe');
+  if (!f) { suLink = ''; $('suInfo').textContent = 'لسه ما رفعتش ملف التسطيب - دوس "رفع ملف تسطيب جديد" واختار M.YOUSEF_Setup_small.exe من فولدر E:\\M.YOUSEF REBAR\\Setup'; return; }
+  const t = f.updated_at || f.created_at;
+  suLink = sb.storage.from('releases').getPublicUrl(SU_PATH).data.publicUrl + '?v=' + new Date(t).getTime();
+  $('suInfo').textContent = `M.YOUSEF_Setup.exe - ${((f.metadata?.size || 0) / 1024).toFixed(0)} KB - اترفع ${fmt(t)}`;
+}
+const suMsg = () => `أداة M.YOUSEF لتسليح الخرسانة على Revit\nملف التسطيب: ${suLink}\nبعد التسطيب هتحتاج كود تفعيل - كلّم م. محمد يوسف واتساب +201065024643`;
+const suNeed = () => { if (!suLink) { toast('ارفع ملف التسطيب الأول'); return false; } return true; };
+$('suDown').onclick = () => { if (suNeed()) window.open(suLink, '_blank'); };
+$('suCopy').onclick = () => { if (!suNeed()) return; const ok = copyText(suLink); toast(ok ? 'اتنسخ اللينك' : suLink); };
+$('suWa').onclick = () => { if (suNeed()) window.open('https://wa.me/?text=' + encodeURIComponent(suMsg()), '_blank'); };
+$('suTg').onclick = () => { if (suNeed()) window.open('https://t.me/share/url?url=' + encodeURIComponent(suLink) + '&text=' + encodeURIComponent(suMsg().split('\n')[0] + ' - محتاج كود تفعيل من م. محمد يوسف'), '_blank'); };
+$('suShare').onclick = async () => { if (!suNeed()) return;
+  if (navigator.share) { try { await navigator.share({ title: 'M.YOUSEF Setup', text: suMsg(), url: suLink }); } catch (e) {} }
+  else { const ok = copyText(suMsg()); toast(ok ? 'المتصفح ده مفيهوش مشاركة - اتنسخت الرسالة، الصقها في أي مكان' : suMsg()); } };
+$('suUp').onclick = () => $('suFile').click();
+$('suFile').onchange = async () => { const f = $('suFile').files[0]; if (!f) return;
+  toast('بيرفع ملف التسطيب ...');
+  const up = await sb.storage.from('releases').upload(SU_PATH, f, { contentType: 'application/octet-stream', upsert: true });
+  $('suFile').value = '';
+  if (up.error) { toast(up.error.message); return; }
+  toast('اترفع ملف التسطيب'); loadSetup(); };
+
+// ---------------------------------------------------------------- code information (table code_info, bucket code-info)
+const CI_SECTIONS = { column: [['vertical', 'الأسياخ الرأسية (Vertical bars)'], ['stirrups', 'الكانات (Stirrups / ties)'],
+  ['dense', 'التكثيف (Confinement zones)'], ['lap', 'طول الوصلة والتشريك (Lap / development length)'], ['general', 'عام (General)']] };
+let ciCode = 'EG', ciRows = [];
+const ciUrl = path => sb.storage.from('code-info').getPublicUrl(path).data.publicUrl;
+async function loadInfo() {
+  const topic = $('ciTopic').value;
+  const r = await sb.from('code_info').select('*').eq('topic', topic).order('ord');
+  if (r.error) { $('ciList').innerHTML = `<div class="card"><b>الجدول لسه مش موجود على السيرفر.</b><p class="muted">افتح Supabase ← SQL Editor، والصق ملف <span class="ltr">code_info.sql</span> اللي في فولدر Admin ودوس Run، وبعدين دوس تحديث.</p><p class="muted ltr" style="font-size:12px">${esc(r.error.message)}</p></div>`; return; }
+  ciRows = r.data || []; renderInfo();
+}
+function renderInfo() {
+  const topic = $('ciTopic').value;
+  $('ciList').innerHTML = (CI_SECTIONS[topic] || []).map(([sec, title]) => {
+    const items = ciRows.filter(x => x.code === ciCode && x.section === sec).sort((a, b) => a.ord - b.ord);
+    return `<div class="card ciSec"><h2>${esc(title)}</h2>
+      ${items.length ? items.map((x, i) => `<div class="ciItem">
+        <div class="body">${x.kind === 'image' ? `<img src="${esc(ciUrl(x.body))}" alt="">` : esc(x.body)}${x.caption ? `<div class="cap">${esc(x.caption)}</div>` : ''}</div>
+        <div class="act">
+          ${i ? `<button data-a="up" data-id="${x.id}" title="لفوق">▲</button>` : ''}
+          ${i < items.length - 1 ? `<button data-a="down" data-id="${x.id}" title="لتحت">▼</button>` : ''}
+          ${x.kind === 'text' ? `<button data-a="edit" data-id="${x.id}">تعديل</button>` : `<button data-a="cap" data-id="${x.id}">الشرح</button>`}
+          <button data-a="del" data-id="${x.id}" class="danger">مسح</button></div></div>`).join('') : '<p class="muted">لسه مفيش حاجة هنا.</p>'}
+      <div class="ciAdd" data-sec="${sec}" style="display:grid;gap:8px;margin-top:10px">
+        <textarea placeholder="اكتب نص من الكود ..."></textarea>
+        <div class="row"><button class="main" data-a="addText">+ إضافة النص</button>
+          <button data-a="pick">+ صورة من ملف</button><input type="file" accept="image/*" class="hide">
+          <input type="text" placeholder="شرح للصورة (اختياري)" style="max-width:260px" class="cap"></div>
+        <div class="drop" tabindex="0">اضغط هنا ودوس Ctrl+V عشان تلصق لقطة شاشة</div>
+      </div></div>`;
+  }).join('');
+}
+async function ciAddImage(box, file) {
+  const topic = $('ciTopic').value, sec = box.dataset.sec;
+  const ext = (file.type.split('/')[1] || 'png').replace('jpeg', 'jpg');
+  const path = `${ciCode}/${topic}/${sec}/${Date.now()}.${ext}`;
+  toast('بيرفع الصورة ...');
+  const up = await sb.storage.from('code-info').upload(path, file, { contentType: file.type || 'image/png' });
+  if (up.error) { toast(up.error.message); return; }
+  const ord = Math.max(-1, ...ciRows.filter(x => x.code === ciCode && x.section === sec).map(x => x.ord)) + 1;
+  const r = await sb.from('code_info').insert({ code: ciCode, topic, section: sec, ord, kind: 'image', body: path, caption: box.querySelector('input.cap').value.trim() || null });
+  if (r.error) { toast(r.error.message); return; }
+  toast('اتضافت الصورة'); loadInfo();
+}
+$('ciCode').onclick = e => { const b = e.target.closest('button'); if (!b) return;
+  ciCode = b.dataset.c; $('ciCode').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); renderInfo(); };
+$('ciTopic').onchange = () => loadInfo();
+$('ciReload').onclick = () => loadInfo();
+$('ciList').addEventListener('change', e => { if (e.target.type === 'file' && e.target.files[0]) ciAddImage(e.target.closest('.ciAdd'), e.target.files[0]); });
+$('ciList').addEventListener('paste', e => { const box = e.target.closest('.ciAdd'); if (!box) return;
+  const f = [...(e.clipboardData?.files || [])].find(x => x.type.startsWith('image/'));
+  if (f) { e.preventDefault(); ciAddImage(box, f); } });
+$('ciList').onclick = async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const a = b.dataset.a, x = ciRows.find(r => r.id === b.dataset.id), box = b.closest('.ciAdd');
+  if (a === 'pick') { box.querySelector('input[type=file]').click(); return; }
+  if (a === 'addText') { const t = box.querySelector('textarea').value.trim(); if (!t) { toast('اكتب النص الأول'); return; }
+    const sec = box.dataset.sec, ord = Math.max(-1, ...ciRows.filter(r => r.code === ciCode && r.section === sec).map(r => r.ord)) + 1;
+    const r = await sb.from('code_info').insert({ code: ciCode, topic: $('ciTopic').value, section: sec, ord, kind: 'text', body: t });
+    if (r.error) toast(r.error.message); else { toast('اتضاف'); loadInfo(); } return; }
+  if (!x) return;
+  if (a === 'del') { if (!await ask('تمسح الجزء ده؟ هيختفي من الأداة عند كل الناس.')) return;
+    if (x.kind === 'image') await sb.storage.from('code-info').remove([x.body]);
+    const r = await sb.from('code_info').delete().eq('id', x.id); if (r.error) toast(r.error.message); else loadInfo(); return; }
+  if (a === 'edit' || a === 'cap') { const old = a === 'edit' ? x.body : (x.caption || '');
+    const t = prompt(a === 'edit' ? 'عدّل النص:' : 'شرح الصورة:', old); if (t === null) return;
+    const r = await sb.from('code_info').update(a === 'edit' ? { body: t, updated_at: new Date().toISOString() } : { caption: t || null, updated_at: new Date().toISOString() }).eq('id', x.id);
+    if (r.error) toast(r.error.message); else loadInfo(); return; }
+  if (a === 'up' || a === 'down') {
+    const items = ciRows.filter(r => r.code === x.code && r.section === x.section).sort((p, q) => p.ord - q.ord);
+    const i = items.indexOf(x), j = a === 'up' ? i - 1 : i + 1; if (j < 0 || j >= items.length) return;
+    [items[i], items[j]] = [items[j], items[i]];
+    await Promise.all(items.map((r, k) => sb.from('code_info').update({ ord: k }).eq('id', r.id)));
+    loadInfo(); }
+};
+
+const copyText = (c) => {
+  // 1) the copy event: works with no selection, in any window (file:// in Edge app mode included)
+  let done = false;
+  const h = e => { try { e.clipboardData.setData('text/plain', c); e.preventDefault(); done = true; } catch (x) {} };
+  document.addEventListener('copy', h, true);
+  try { document.execCommand('copy'); } catch (e) {}
+  document.removeEventListener('copy', h, true);
+  if (done) return true;
+  // 2) a hidden text box, selected and copied
+  const t = document.createElement('textarea'); t.value = c;
+  t.style.position = 'fixed'; t.style.top = '0'; t.style.left = '0'; t.style.opacity = '0';
+  document.body.appendChild(t); t.focus(); t.select();
+  let ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  document.body.removeChild(t); return ok; };
+const copyCode = async (ev) => {
+  const b = ev && ev.currentTarget;
+  const c = ($('code').textContent || '').trim();
+  if (!c || c === '—') { toast('مفيش كود لسه'); return; }
+  let ok = false;
+  try { ok = copyText(c); } catch (e) { ok = false; }
+  if (!ok && navigator.clipboard) { try { await navigator.clipboard.writeText(c); ok = true; } catch (e) { ok = false; } }
+  if (b) {                   // the button itself says what happened, then goes back
+    if (!b.dataset.txt) b.dataset.txt = b.textContent;
+    clearTimeout(b._t); b.textContent = ok ? 'تم النسخ ✓' : 'ما اتنسخش ✗';
+    b._t = setTimeout(() => { b.textContent = b.dataset.txt; }, 4000);
+  }
+  toast(ok ? 'تم النسخ: ' + c : 'مش قادر أنسخ - انسخه بإيدك: ' + c); };
+const newCode = async () => { if (!await ask('ألغي الكود ده وأعمل كود جديد؟ لو حد معاه الكود القديم مش هيشتغل.')) return;
+  const r = await sb.rpc('new_code'); if (r.error) toast(r.error.message); else { toast('كود جديد: ' + r.data); load(); } };
+$('btnCopy').onclick = $('btnCopy2').onclick = copyCode;
+$('btnNew').onclick = $('btnNew2').onclick = newCode;
+
+// ---------------------------------------------------------------- remembered e-mails (password only when "save" is ticked)
+const saved = () => { try { return JSON.parse(store.get('mr_logins') || '{}'); } catch (e) { return {}; } };
+const keep = o => store.set('mr_logins', JSON.stringify(o));
+const enc = t => btoa(unescape(encodeURIComponent(t))), dec = t => { try { return decodeURIComponent(escape(atob(t))); } catch (e) { return ''; } };
+function pick(mail) {
+  const o = saved()[mail]; $('lMail').value = mail; $('mails').classList.add('hide');
+  $('lSave').checked = !!(o && o.p); $('lPass').value = o && o.p ? dec(o.p) : ''; if (!$('lPass').value) $('lPass').focus();
+}
+function listMails() {
+  const all = Object.keys(saved()).sort((a, b) => (saved()[b].t || 0) - (saved()[a].t || 0));
+  if (!all.length) return $('mails').classList.add('hide');
+  $('mails').innerHTML = all.map(m => `<button type="button" data-m="${esc(m)}" style="display:flex;width:100%;justify-content:space-between;border:0;border-radius:0;direction:ltr;min-height:44px">
+    <span>${esc(m)}</span><span class="muted" style="font-size:12px">${saved()[m].p ? 'محفوظ' : ''}</span></button>`).join('');
+  $('mails').classList.remove('hide');
+}
+$('lMail').onfocus = listMails; $('lMail').onclick = listMails;
+$('mails').onmousedown = e => { const b = e.target.closest('button'); if (b) { e.preventDefault(); pick(b.dataset.m); } };
+$('lMail').onblur = () => setTimeout(() => $('mails').classList.add('hide'), 150);
+$('lMail').oninput = () => { const o = saved()[$('lMail').value.trim().toLowerCase()]; if (o && o.p) { $('lPass').value = dec(o.p); $('lSave').checked = true; } };
+{ const all = Object.keys(saved()).sort((a, b) => (saved()[b].t || 0) - (saved()[a].t || 0)); if (all.length) pick(all[0]); }
+
+$('fSetup').onsubmit = e => { e.preventDefault(); store.set('mr_url', $('sUrl').value.trim().replace(/\/+$/, '')); store.set('mr_key', $('sKey').value.trim()); start(); };
+const toSetup = () => { show('vSetup'); $('sUrl').value = store.get('mr_url') || ''; $('sKey').value = store.get('mr_key') || ''; };
+$('btnSetup2').onclick = toSetup; $('btnSetup3').onclick = toSetup;
+$('fLogin').onsubmit = async e => { e.preventDefault(); $('mLogin').className = 'msg'; $('mLogin').textContent = '...';
+  const { error } = await sb.auth.signInWithPassword({ email: $('lMail').value.trim().toLowerCase(), password: $('lPass').value });
+  $('mLogin').className = 'msg err';
+  $('mLogin').textContent = !error ? '' : /invalid login/i.test(error.message) ? 'الإيميل أو الباسورد غلط' : 'خطأ من السيرفر: ' + error.message;
+  if (!error) { const o = saved(), m = $('lMail').value.trim().toLowerCase();
+    o[m] = { t: Date.now(), p: $('lSave').checked ? enc($('lPass').value) : '' }; keep(o); start(); } };
+$('btnOut').onclick = async () => { await sb.auth.signOut(); show('vLogin'); };
+$('btnRefresh').onclick = () => load();
+
+// ---------------------------------------------------------------- change the password (code to the e-mail first)
+const pm = (t, ok) => { $('mPass').className = 'msg ' + (ok ? 'ok' : 'err'); $('mPass').textContent = t; };
+$('btnPass').onclick = () => { $('dPass').classList.remove('hide'); $('pStep2').classList.add('hide'); pm('', true);
+  ['pCode','pNew','pNew2'].forEach(i => $(i).value = ''); };
+$('pClose').onclick = () => $('dPass').classList.add('hide');
+$('pSend').onclick = async () => { pm('بيتبعت...', true);
+  const r = await sb.auth.reauthenticate();
+  if (r.error) return pm(r.error.message.includes('rate') ? 'استنى شوية وجرّب تاني (عدد الإيميلات محدود)' : r.error.message);
+  $('pStep2').classList.remove('hide'); pm('الكود اتبعت على إيميلك. لو مش لاقيه بص في Spam.', true); };
+$('pSave').onclick = async () => {
+  const code = $('pCode').value.trim(), p1 = $('pNew').value, p2 = $('pNew2').value;
+  if (!code) return pm('اكتب الكود اللي وصلك');
+  if (p1.length < 6) return pm('الباسورد لازم يبقى 6 على الأقل');
+  if (p1 !== p2) return pm('الباسوردين مش زي بعض');
+  const r = await sb.auth.updateUser({ password: p1, nonce: code });
+  if (r.error) return pm(/nonce|otp|token|expired|invalid/i.test(r.error.message) ? 'الكود غلط أو انتهى، ابعت كود جديد' : r.error.message);
+  { const o = saved(), m = (sb && (await sb.auth.getUser()).data.user?.email || '').toLowerCase();
+    if (m && o[m] && o[m].p) { o[m].p = enc(p1); keep(o); } }
+  pm('الباسورد اتغيّر.', true); setTimeout(() => $('dPass').classList.add('hide'), 1500); };
+
+// keep the data fresh (and the free server awake) while the panel is open
+setInterval(() => { if (sb && !$('vApp').classList.contains('hide') && !document.querySelector('textarea:focus')) load(); }, 60000);
+window.addEventListener('focus', () => { if (sb && !$('vApp').classList.contains('hide')) load(); });
+start();
+}
+</script>
+</body>
+</html>
