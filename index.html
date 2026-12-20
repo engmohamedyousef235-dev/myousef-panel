@@ -709,7 +709,7 @@ $('suFile').onchange = async () => { const f = $('suFile').files[0]; if (!f) ret
 const CI_SECTIONS = { column: [['vertical', 'الأسياخ الرأسية (Vertical bars)'], ['stirrups', 'الكانات (Stirrups / ties)'],
   ['dense', 'التكثيف (Confinement zones)'], ['lap', 'طول الوصلة والتشريك (Lap / development length)'], ['general', 'عام (General)']] };
 let ciCode = 'EG', ciRows = [];
-const ciUrl = path => sb.storage.from('code-info').getPublicUrl(path).data.publicUrl;
+const ciUrl = path => (path || '').startsWith('data:') ? path : sb.storage.from('code-info').getPublicUrl(path).data.publicUrl;
 async function loadInfo() {
   const topic = $('ciTopic').value;
   const r = await sb.from('code_info').select('*').eq('topic', topic).order('ord');
@@ -767,7 +767,7 @@ $('ciList').onclick = async e => {
     if (r.error) toast(r.error.message); else { toast('اتضاف'); loadInfo(); } return; }
   if (!x) return;
   if (a === 'del') { if (!await ask('تمسح الجزء ده؟ هيختفي من الأداة عند كل الناس.')) return;
-    if (x.kind === 'image') await sb.storage.from('code-info').remove([x.body]);
+    if (x.kind === 'image' && !(x.body || '').startsWith('data:')) await sb.storage.from('code-info').remove([x.body]);
     const r = await sb.from('code_info').delete().eq('id', x.id); if (r.error) toast(r.error.message); else loadInfo(); return; }
   if (a === 'edit' || a === 'cap') { const old = a === 'edit' ? x.body : (x.caption || '');
     const t = prompt(a === 'edit' ? 'عدّل النص:' : 'شرح الصورة:', old); if (t === null) return;
