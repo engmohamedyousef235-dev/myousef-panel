@@ -683,7 +683,7 @@ let suLink = '';
 async function loadSetup() {
   const r = await sb.storage.from('releases').list('setup');
   const f = (r.data || []).find(x => x.name === 'M.YOUSEF_Setup.exe');
-  if (!f) { suLink = ''; $('suInfo').textContent = 'لسه ما رفعتش ملف التسطيب - دوس "رفع ملف تسطيب جديد" واختار M.YOUSEF_Setup_small.exe من فولدر E:\\M.YOUSEF REBAR\\Setup'; return; }
+  if (!f) { suLink = ''; $('suInfo').textContent = 'لسه ما رفعتش ملف التسطيب - دوس "رفع ملف تسطيب جديد" واختار M.YOUSEF_Setup.exe من فولدر E:\\M.YOUSEF REBAR\\Setup'; return; }
   const t = f.updated_at || f.created_at;
   suLink = sb.storage.from('releases').getPublicUrl(SU_PATH).data.publicUrl + '?v=' + new Date(t).getTime();
   $('suInfo').textContent = `M.YOUSEF_Setup.exe - ${((f.metadata?.size || 0) / 1024).toFixed(0)} KB - اترفع ${fmt(t)}`;
