@@ -540,6 +540,7 @@ function drawUsers() {
           <button class="sm" data-a="upd" data-id="${x.id}">${x.updates ? 'وقف التحديثات عنه' : 'شغّل التحديثات'}</button>
           ${wa ? `<a href="https://wa.me/${wa.startsWith('0') ? '2' + wa : wa}" target="_blank" rel="noopener"><button class="sm" type="button">واتساب</button></a>` : ''}
           <button class="sm danger" data-a="del" data-id="${x.id}">امسحه من القايمة</button>
+          ${rels.filter(r => r.active).length ? `<select class="sm" id="sendv-${x.id}" style="height:30px">${rels.filter(r => r.active).slice().sort((a, b) => vcmp(b.version, a.version)).map(r => `<option value="${esc(r.version)}">نسخة ${esc(r.version)}</option>`).join('')}</select><button class="sm" data-a="sendv" data-id="${x.id}">ابعتله النسخة دي</button>` : ''}
         </div>
         <div class="ubody">
           <div><h3 style="margin-bottom:10px">تعليقاته وتقييماته ${mine.length ? `(${mine.length})` : ''}</h3>
@@ -574,6 +575,13 @@ $('ulist').onclick = async e => {
   else if (b.dataset.a === 'note') { r = await sb.from('users').update({ note: $('note-' + x.id).value.trim() }).eq('id', x.id); if (!r.error) toast('اتحفظت'); }
   else if (b.dataset.a === 'del') { if (!await ask(`أمسح ${who} من القايمة؟ لو فتح الأداة تاني هيطلب منه كود.`)) return;
     r = await sb.from('users').delete().eq('id', x.id); openUsers.delete(x.id); }
+  else if (b.dataset.a === 'sendv') {
+    const ver = ($('sendv-' + x.id) || {}).value; const r0 = rels.find(rr => rr.version === ver); if (!r0) return;
+    if (r0.target === 'all') return toast('النسخة دي أصلاً للكل، هتوصله.');
+    if ((r0.release_targets || []).some(t => t.user_id === x.id)) return toast('هو أصلاً في قايمة النسخة دي.');
+    r = await sb.from('release_targets').insert({ version: ver, user_id: x.id });
+    if (!r.error) toast(`النسخة ${ver} هتوصل لـ ${who} أول ما يحدّث.`);
+  }
   if (r && r.error) return toast(r.error.message);
   load();
 };
@@ -616,7 +624,8 @@ function drawRels() {
     return `<tr><td class="ltr"><b>${esc(r.version)}</b></td>
     <td>${r.target === 'all' ? 'الكل' : `${(r.release_targets || []).length} شخص`}</td><td style="white-space:pre-wrap;max-width:260px">${esc(r.notes)}</td><td>${fmt(r.created_at)}</td>
     <td>${n}</td><td><span class="pill ${r.active ? 'on' : 'off'}">${r.active ? 'أيوه' : 'لأ'}</span></td>
-    <td style="white-space:nowrap"><button class="sm" data-r="act" data-v="${esc(r.version)}">${r.active ? 'وقفها' : 'شغّلها'}</button>
+    <td style="white-space:nowrap"><button class="sm" data-r="aud" data-v="${esc(r.version)}">عدّل لمين</button>
+      <button class="sm" data-r="act" data-v="${esc(r.version)}">${r.active ? 'وقفها' : 'شغّلها'}</button>
       <button class="sm danger" data-r="del" data-v="${esc(r.version)}">امسح</button></td></tr>`; }).join('');
 }
 function drawPicks() {
@@ -624,10 +633,47 @@ function drawPicks() {
     || '<span class="muted">مفيش مستخدمين لسه</span>';
 }
 $('rTarget').onchange = () => $('rPicks').classList.toggle('hide', $('rTarget').value !== 'selected');
+function modalOverlay(innerHTML) {
+  const ov = document.createElement('div');
+  ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:9999';
+  ov.innerHTML = `<div style="background:#fff;border-radius:12px;padding:20px;max-width:480px;width:92%;max-height:82vh;overflow:auto;box-shadow:0 12px 44px rgba(0,0,0,.3)">${innerHTML}</div>`;
+  ov.addEventListener('mousedown', ev => { if (ev.target === ov) ov.remove(); });
+  document.body.appendChild(ov);
+  return ov;
+}
+async function editAudience(ver) {
+  const r0 = rels.find(r => r.version === ver); if (!r0) return;
+  const cur = new Set((r0.release_targets || []).map(t => t.user_id));
+  const picks = users.map(x => `<label style="display:block;margin:4px 0"><input type="checkbox" value="${x.id}" ${cur.has(x.id) ? 'checked' : ''}> ${esc(uname(x))}</label>`).join('') || '<span class="muted">مفيش مستخدمين</span>';
+  const ov = modalOverlay(`
+    <h3 style="margin:0 0 12px">مين يوصله النسخة ${esc(ver)}</h3>
+    <label style="display:block;margin:6px 0"><input type="radio" name="aud" value="all" ${r0.target === 'all' ? 'checked' : ''}> لكل المستخدمين</label>
+    <label style="display:block;margin:6px 0"><input type="radio" name="aud" value="selected" ${r0.target !== 'all' ? 'checked' : ''}> لناس معينين</label>
+    <div class="audPicks ${r0.target === 'all' ? 'hide' : ''}" style="margin:8px 12px;max-height:40vh;overflow:auto;border:1px solid #e5e7eb;border-radius:8px;padding:8px">${picks}</div>
+    <div class="row" style="margin-top:14px;display:flex;gap:8px"><button class="main" data-ok>حفظ</button><button data-cancel>إلغاء</button></div>
+    <div class="msg" data-m></div>`);
+  const pk = ov.querySelector('.audPicks');
+  ov.querySelectorAll('input[name=aud]').forEach(radio => radio.onchange = () => pk.classList.toggle('hide', ov.querySelector('input[name=aud]:checked').value !== 'selected'));
+  ov.querySelector('[data-cancel]').onclick = () => ov.remove();
+  ov.querySelector('[data-ok]').onclick = async () => {
+    const target = ov.querySelector('input[name=aud]:checked').value;
+    const m = ov.querySelector('[data-m]'); m.className = 'msg'; m.textContent = 'بيتحفظ...';
+    try {
+      let r = await sb.from('releases').update({ target }).eq('version', ver); if (r.error) throw r.error;
+      r = await sb.from('release_targets').delete().eq('version', ver); if (r.error) throw r.error;
+      if (target === 'selected') {
+        const ids = [...pk.querySelectorAll('input:checked')].map(i => ({ version: ver, user_id: i.value }));
+        if (ids.length) { r = await sb.from('release_targets').insert(ids); if (r.error) throw r.error; }
+      }
+      ov.remove(); toast('اتحفظ'); load();
+    } catch (err) { m.className = 'msg err'; m.textContent = err.message || String(err); }
+  };
+}
 $('tRel').onclick = async e => {
   const b = e.target.closest('button'); if (!b) return; const r0 = rels.find(r => r.version === b.dataset.v); if (!r0) return;
+  if (b.dataset.r === 'aud') return editAudience(r0.version);
   if (b.dataset.r === 'act') { const r = await sb.from('releases').update({ active: !r0.active }).eq('version', r0.version); if (r.error) return toast(r.error.message); }
-  else { if (!await ask(`أمسح النسخة ${r0.version}؟`)) return;
+  else if (b.dataset.r === 'del') { if (!await ask(`أمسح النسخة ${r0.version}؟`)) return;
     await sb.storage.from('releases').remove([r0.file_path]);
     const r = await sb.from('releases').delete().eq('version', r0.version); if (r.error) return toast(r.error.message); }
   load();
